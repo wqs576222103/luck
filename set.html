@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>奖品配置</title>
+  <!-- 极简主题 · 黑白灰 · 无彩色 · 干净利落 -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+    }
+
+    body {
+      background: #f5f7fa;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    /* 主卡片 - 纯白背景，极简阴影 */
+    .config-card {
+      width: 100%;
+      max-width: 600px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+      border: 1px solid #eaeef2;
+    }
+
+    /* 标题 - 克制排版 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #eef2f5;
+    }
+
+    .header h2 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: #1e2a3a;
+      letter-spacing: -0.3px;
+    }
+
+    .badge {
+      background: #f0f3f7;
+      padding: 0.25rem 0.8rem;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #4a5a6e;
+      border: 1px solid #dce2e9;
+    }
+
+    /* 列表区域 */
+    .gift-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd2da #f0f3f7;
+    }
+
+    .gift-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .gift-list::-webkit-scrollbar-track {
+      background: #f0f3f7;
+      border-radius: 4px;
+    }
+
+    .gift-list::-webkit-scrollbar-thumb {
+      background: #cbd2da;
+      border-radius: 4px;
+    }
+
+    /* 单个条目卡片 - 极简线条 */
+    .input-container {
+      background: #fafbfc;
+      border-radius: 16px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border: 1px solid #e2e8f0;
+      transition: all 0.1s ease;
+      flex-wrap: wrap;
+    }
+
+    .input-container:focus-within {
+      border-color: #a0b3c9;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(160, 179, 201, 0.1);
+    }
+
+    /* 奖品名称输入 */
+    .input-name {
+      flex: 2;
+      min-width: 140px;
+      padding: 0.6rem 1rem;
+      border: 1px solid #dce2e9;
+      background: #ffffff;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: #1e2a3a;
+      outline: none;
+      transition: 0.1s;
+    }
+
+    .input-name:focus {
+      border-color: #7f8fa4;
+    }
+
+    .input-name::placeholder {
+      color: #a7b6c8;
+      font-weight: 300;
+    }
+
+    /* 库存数量输入 */
+    .input-value {
+      flex: 1;
+      min-width: 70px;
+      padding: 0.6rem 0.5rem;
+      border: 1px solid #dce2e9;
+      background: #ffffff;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: #1e2a3a;
+      text-align: center;
+      outline: none;
+      transition: 0.1s;
+      appearance: textfield;
+    }
+
+    .input-value:focus {
+      border-color: #7f8fa4;
+    }
+
+    .input-value::placeholder {
+      color: #a7b6c8;
+      font-weight: 300;
+    }
+
+    /* 删除按钮 - 灰色调 */
+    .delete-button {
+      background: #f0f3f7;
+      border: 1px solid #d4dce5;
+      border-radius: 40px;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #3a4a5e;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: 0.1s;
+      min-height: 40px;
+      min-width: 70px;
+      justify-content: center;
+      letter-spacing: 0.2px;
+    }
+
+    .delete-button:hover {
+      background: #e6eaef;
+      border-color: #b7c2d0;
+      color: #1f2a36;
+    }
+
+    .delete-button:active {
+      background: #dae0e8;
+      transform: scale(0.98);
+    }
+
+    /* 底部按钮栏 */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: stretch;
+      gap: 1rem;
+      margin-top: 0.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #eef2f5;
+      flex-direction: row;
+    }
+
+    .btn {
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.8rem 0.5rem;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.1s;
+      flex: 1;
+      min-height: 48px;
+    }
+
+    .btn-add {
+      background: #f0f3f7;
+      color: #2c3d55;
+      border: 1px solid #d4dce5;
+    }
+
+    .btn-add:hover {
+      background: #e6eaef;
+      border-color: #b7c2d0;
+    }
+
+    .btn-save {
+      background: #1e2a3a;
+      color: white;
+      border: 1px solid #2c3d55;
+    }
+
+    .btn-save:hover {
+      background: #2c3d55;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 空状态提示 */
+    .placeholder-hint {
+      text-align: center;
+      color: #7f8fa4;
+      padding: 2rem 1rem;
+      font-style: italic;
+      background: #fafbfc;
+      border-radius: 16px;
+      border: 1px dashed #d4dce5;
+      font-size: 0.9rem;
+    }
+
+    /* 错误提示浮层 - 深灰背景 */
+    .error-toast {
+      position: fixed;
+      bottom: 30px;
+      left: 20px;
+      right: 20px;
+      background: #2c3d55;
+      color: white;
+      text-align: center;
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      z-index: 9999;
+      border: 1px solid #4a5a6e;
+      font-size: 0.95rem;
+      animation: slideUp 0.2s ease;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* 移动端超小屏适配 */
+    @media (max-width: 480px) {
+      .config-card {
+        padding: 1.5rem 1rem;
+        border-radius: 20px;
+      }
+      
+      .header h2 {
+        font-size: 1.3rem;
+      }
+      
+      .input-container {
+        padding: 0.7rem;
+      }
+      
+      .input-name {
+        min-width: 120px;
+        font-size: 0.9rem;
+      }
+      
+      .input-value {
+        min-width: 60px;
+        font-size: 0.9rem;
+      }
+      
+      .delete-button {
+        padding: 0.4rem 1rem;
+        font-size: 0.8rem;
+      }
+      
+      .btn {
+        font-size: 0.9rem;
+        padding: 0.7rem 0.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="config-card">
+    <div class="header">
+      <h2>奖品配置</h2>
+      <span class="badge">简易</span>
+    </div>
+
+    <!-- 动态列表容器 -->
+    <div id="dataList" class="gift-list"></div>
+
+    <!-- 底部按钮组 -->
+    <div class="action-bar">
+      <button class="btn btn-add" id="add">+ 新增</button>
+      <button class="btn btn-save" id="save">保存</button>
+    </div>
+  </div>
+
+  <div style="position: fixed; bottom: 10px; right: 10px; font-size: 2rem; opacity: 0.1; pointer-events: none;">⚙️</div>
+
+  <script>
+    (function() {
+      // 从localStorage读取配置
+      var gifts = JSON.parse(localStorage.getItem('luck') || '{}')
+      var giftsList = Object.keys(gifts || {}).map(x => {
+        return {
+          name: x,
+          value: gifts[x]
+        }
+      })
+
+      console.log('初始奖品列表:', giftsList)
+
+      var dataListElement = document.getElementById('dataList')
+
+      // 显示错误提示
+      function showError(message) {
+        var existing = document.querySelector('.error-toast');
+        if (existing) existing.remove();
+        
+        var toast = document.createElement('div');
+        toast.className = 'error-toast';
+        toast.innerText = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.style.opacity = '0';
+            setTimeout(() => {
+              if (toast.parentNode) toast.remove();
+            }, 200);
+          }
+        }, 2500);
+      }
+
+      // 显示成功提示
+      function showSuccess(message) {
+        var toast = document.createElement('div');
+        toast.className = 'error-toast';
+        toast.style.background = '#2c5f3a';
+        toast.style.borderColor = '#3a7a4a';
+        toast.innerText = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+          if (toast.parentNode) {
+            toast.style.opacity = '0';
+            setTimeout(() => {
+              if (toast.parentNode) toast.remove();
+            }, 200);
+          }
+        }, 2000);
+      }
+
+      // 生成输入框元素
+      function addInputElement(item, index) {
+        var div = document.createElement('div');
+        div.classList.add('input-container');
+        div.setAttribute('data-index', index)
+
+        var name = document.createElement('input');
+        name.value = item.name || '';
+        name.classList.add('input-name');
+        name.placeholder = '奖品名称';
+
+        var value = document.createElement('input');
+        value.type = 'text';
+        value.classList.add('input-value');
+        value.value = item.value || '';
+        value.placeholder = '数量';
+
+        // 删除按钮
+        var deleteButton = document.createElement('button');
+        deleteButton.textContent = '删除';
+        deleteButton.classList.add('delete-button');
+        deleteButton.addEventListener('click', function (e) {
+          e.stopPropagation();
+          giftsList.splice(index, 1)
+          dataListElement.removeChild(div)
+        });
+
+        div.appendChild(name);
+        div.appendChild(value);
+        div.appendChild(deleteButton);
+
+        dataListElement.appendChild(div);
+        return div;
+      }
+
+      // 遍历gifts，生成输入框
+      giftsList.forEach(function (item, index) {
+        addInputElement(item, index)
+      });
+
+      // 新增按钮 - 增加校验
+      var addButton = document.querySelector('#add')
+      addButton.addEventListener('click', function () {
+        var containers = document.querySelectorAll('.input-container');
+        
+        // 检查最后一行是否为空
+        if (containers.length > 0) {
+          var lastContainer = containers[containers.length - 1];
+          var lastName = lastContainer.querySelector('.input-name').value.trim();
+          var lastValue = lastContainer.querySelector('.input-value').value.trim();
+          
+          if (lastName === '' || lastValue === '') {
+            showError('请先完成当前奖品填写');
+            lastContainer.style.border = '1px solid #c00';
+            lastContainer.style.backgroundColor = '#fff5f5';
+            setTimeout(() => {
+              lastContainer.style.border = '';
+              lastContainer.style.backgroundColor = '';
+            }, 1500);
+            return;
+          }
+        }
+        
+        var index = giftsList.length
+        addInputElement({ name: '', value: '' }, index)
+        giftsList.push({ name: '', value: '' })
+
+        setTimeout(() => {
+          const last = dataListElement.lastElementChild;
+          if (last) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 50);
+      })
+
+      // 保存按钮
+      var saveButton = document.querySelector('#save')
+      saveButton.addEventListener('click', function () {
+        var inputElements = document.querySelectorAll('.input-container')
+        var tempList = []
+        var hasEmpty = false;
+        var emptyContainer = null;
+        
+        inputElements.forEach(function (element) {
+          var name = element.querySelector('.input-name').value.trim()
+          var value = element.querySelector('.input-value').value.trim()
+          
+          // 检查不完整项（一个填了另一个没填）
+          if ((name === '' && value !== '') || (name !== '' && value === '')) {
+            hasEmpty = true;
+            emptyContainer = element;
+          }
+          
+          // 两者都为空则忽略
+          if (name === '' && value === '') {
+            return;
+          }
+          
+          // 两者都非空才加入
+          if (name !== '' && value !== '') {
+            tempList.push({ name, value });
+          }
+        });
+        
+        if (hasEmpty) {
+          showError('请完整填写奖品名称和数量');
+          if (emptyContainer) {
+            emptyContainer.style.border = '1px solid #c00';
+            emptyContainer.style.backgroundColor = '#fff5f5';
+            setTimeout(() => {
+              emptyContainer.style.border = '';
+              emptyContainer.style.backgroundColor = '';
+            }, 1500);
+          }
+          return;
+        }
+        
+        // 更新数据
+        giftsList = tempList;
+        gifts = {};
+        giftsList.forEach(item => {
+          gifts[item.name] = item.value;
+        });
+
+        localStorage.setItem('luck', JSON.stringify(gifts));
+        showSuccess('保存成功');
+      });
+
+      // 如果没有初始项，显示占位提示
+      if (giftsList.length === 0) {
+        const emptyHint = document.createElement('div');
+        emptyHint.className = 'placeholder-hint';
+        emptyHint.innerText = '点击下方“新增”添加奖品';
+        dataListElement.appendChild(emptyHint);
+      }
+    })();
+  </script>
+</body>
+</html>

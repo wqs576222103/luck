@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body {
+      background-color: #f2f2f2;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .input-container {
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="dataList"></div>
+  <button id="add">新增</button>
+  <button id="save">保存</button>
+</body>
+<script>
+  // 从localStorage读取配置
+  var gifts = JSON.parse(localStorage.getItem('luck') || '{}')
+  var giftsList = Object.keys(gifts || {}).map(x => {
+    return {
+      name: x,
+      value: gifts[x]
+    }
+  })
+  console.log(giftsList)
+
+  var dataListElement = document.getElementById('dataList')
+
+  function addInputElement(item, index) {
+    var div = document.createElement('div');
+    div.classList.add('input-container');
+    div.setAttribute('data-index', index)
+    var name = document.createElement('input');
+    var value = document.createElement('input');
+
+    name.value = item.name;
+    name.classList.add('input-name');
+    value.type = 'text';
+    value.classList.add('input-value');
+    value.value = item.value;
+
+    // 删除按钮
+    var deleteButton = document.createElement('button');
+    deleteButton.textContent = '删除';
+    deleteButton.classList.add('delete-button');
+    deleteButton.addEventListener('click', function () {
+      // 从giftsList中删除元素
+      giftsList.splice(index, 1)
+      dataListElement.removeChild(div)
+    })
+
+    div.appendChild(name);
+    div.appendChild(value);
+    div.appendChild(deleteButton); // 添加删除按钮到div中
+
+    dataListElement.appendChild(div);
+  }
+
+  // 遍历gifts，生成输入框
+  giftsList.forEach(function (item, index) {
+    addInputElement(item, index)
+  });
+
+  // 新增按钮
+  var addButton = document.querySelector('#add')
+  // 新增按钮点击事件
+  addButton.addEventListener('click', function () {
+    // 生成新的输入框
+    var index = giftsList.length
+    addInputElement({ name: '', value: '' }, index)
+    giftsList.push({ name: '', value: '' })
+  })
+
+  // 保存按钮
+  var saveButton = document.querySelector('#save')
+  // 保存按钮点击事件
+  saveButton.addEventListener('click', function () {
+    // 遍历元素，更新gifts
+    var inputElements = document.querySelectorAll('.input-container')
+    giftsList = []
+    gifts = {}
+    inputElements.forEach(function (element) {
+      var index = element.getAttribute('data-index')
+      var name = element.querySelector('.input-name').value
+      var value = element.querySelector('.input-value').value
+      console.log(name, value)
+      giftsList.push({ name, value })
+    })
+    giftsList.forEach(item => {
+      gifts[item.name] = item.value
+    })
+    // 将更新后的gifts保存到localStorage
+    localStorage.setItem('luck', JSON.stringify(gifts));
+    alert('保存成功！');
+  })
+</script>
+
+</html>
