@@ -27,7 +27,7 @@
     function updatePrizeText() {
       const prizeText = document.querySelector('#prizeText')
       if (prizeText) {
-        innerHTML = `剩余奖品：`
+        innerHTML = `轮盘剩余：`
         Object.keys(gifts).forEach((x, i) => {
           innerHTML += `${x}：${gifts[x]} ;`
         })

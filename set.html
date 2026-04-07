@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-  <title>奖品配置</title>
+  <title>轮盘项配置</title>
   <!-- 极简主题 · 黑白灰 · 无彩色 · 干净利落 -->
   <style>
     * {
@@ -107,7 +107,7 @@
       box-shadow: 0 0 0 3px rgba(160, 179, 201, 0.1);
     }
 
-    /* 奖品名称输入 */
+    /* 名称输入 */
     .input-name {
       flex: 2;
       min-width: 140px;
@@ -318,7 +318,7 @@
 <body>
   <div class="config-card">
     <div class="header">
-      <h2>奖品配置</h2>
+      <h2>轮盘项配置</h2>
       <span class="badge">简易</span>
     </div>
 
@@ -345,7 +345,7 @@
         }
       })
 
-      console.log('初始奖品列表:', giftsList)
+      console.log('初始列表:', giftsList)
 
       var dataListElement = document.getElementById('dataList')
 
@@ -397,7 +397,7 @@
         var name = document.createElement('input');
         name.value = item.name || '';
         name.classList.add('input-name');
-        name.placeholder = '奖品名称';
+        name.placeholder = '轮盘项目名称';
 
         var value = document.createElement('input');
         value.type = 'text';
@@ -440,7 +440,7 @@
           var lastValue = lastContainer.querySelector('.input-value').value.trim();
           
           if (lastName === '' || lastValue === '') {
-            showError('请先完成当前奖品填写');
+            showError('请先完成当前轮盘项填写');
             lastContainer.style.border = '1px solid #c00';
             lastContainer.style.backgroundColor = '#fff5f5';
             setTimeout(() => {
@@ -491,7 +491,7 @@
         });
         
         if (hasEmpty) {
-          showError('请完整填写奖品名称和数量');
+          showError('请完整填写项目名称和数量');
           if (emptyContainer) {
             emptyContainer.style.border = '1px solid #c00';
             emptyContainer.style.backgroundColor = '#fff5f5';
@@ -518,7 +518,7 @@
       if (giftsList.length === 0) {
         const emptyHint = document.createElement('div');
         emptyHint.className = 'placeholder-hint';
-        emptyHint.innerText = '点击下方“新增”添加奖品';
+        emptyHint.innerText = '点击下方“新增”添加轮盘项';
         dataListElement.appendChild(emptyHint);
       }
     })();
